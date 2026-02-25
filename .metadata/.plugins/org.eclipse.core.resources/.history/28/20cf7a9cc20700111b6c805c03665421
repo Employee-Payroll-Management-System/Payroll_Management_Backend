@@ -1,0 +1,13 @@
+package com.payroll.attendance_leave_service.model;
+
+import lombok.Data;
+
+@Data
+public class Timesheet {
+    private String employeeId;
+    private int month;
+    private int year;
+    private int workingDays;
+    private int presentDays;
+    private int lopDays;
+}

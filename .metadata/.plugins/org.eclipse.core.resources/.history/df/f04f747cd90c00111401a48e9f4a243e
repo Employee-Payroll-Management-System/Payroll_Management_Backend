@@ -1,0 +1,19 @@
+package com.payroll.report_notification_service.model;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import lombok.Data;
+
+@Document(collection = "salaries")
+@Data
+public class Salary {
+    @Id
+    private String id;
+    private String employeeId;
+    private String month;
+    private double basic;
+    private double hra;
+    private double tax;
+    private double netSalary;
+}

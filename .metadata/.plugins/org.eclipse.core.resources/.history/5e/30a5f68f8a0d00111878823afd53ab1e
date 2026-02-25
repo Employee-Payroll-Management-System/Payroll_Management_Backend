@@ -1,0 +1,12 @@
+package com.payroll.report_notification_service.repository;
+
+@Repository
+public interface SalaryComponentRepository extends MongoRepository<SalaryComponent, String> {
+
+    // Find all by type (Earning / Deduction)
+    List<SalaryComponent> findByType(String type);
+
+    // Check if component already exists
+    boolean existsByName(String name);
+
+}

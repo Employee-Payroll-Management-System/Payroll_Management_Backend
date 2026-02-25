@@ -1,0 +1,24 @@
+package com.payroll.authservice.service;
+
+@Service
+public class OtpService {
+
+    private final Map<String, String> otpStorage = new ConcurrentHashMap<>();
+    private final Random random = new Random();
+
+    public String generateOtpForUser(String username) {
+        String otp = String.format("%06d", random.nextInt(999999));
+        otpStorage.put(username, otp);
+        // optionally set a TTL using a scheduled task
+        return otp;
+    }
+
+    public boolean verifyOtp(String username, String otp) {
+        String storedOtp = otpStorage.get(username);
+        if (storedOtp != null && storedOtp.equals(otp)) {
+            otpStorage.remove(username);
+            return true;
+        }
+        return false;
+    }
+}

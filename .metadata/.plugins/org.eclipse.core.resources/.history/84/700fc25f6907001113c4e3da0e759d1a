@@ -1,0 +1,30 @@
+package com.payroll.attendance_leave_service.controller;
+
+import com.payroll.attendance_leave_service.model.LeaveBalance;
+import com.payroll.attendance_leave_service.model.LeaveRequest;
+import com.payroll.attendance_leave_service.service.LeaveService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/leave")
+@RequiredArgsConstructor
+public class LeaveController {
+
+    private final LeaveService service;
+
+    @PostMapping("/apply")
+    public LeaveBalance apply(@RequestBody LeaveRequest request) {
+        return service.applyLeave(request);
+    }
+
+    @PostMapping("/carry-forward/{empId}")
+    public LeaveBalance carry(@PathVariable String empId) {
+        return service.carryForward(empId);
+    }
+    
+    @GetMapping("/balance/{empId}")
+    public LeaveBalance getBalance(@PathVariable String empId) {
+        return service.getLeaveBalance(empId);
+    }
+}

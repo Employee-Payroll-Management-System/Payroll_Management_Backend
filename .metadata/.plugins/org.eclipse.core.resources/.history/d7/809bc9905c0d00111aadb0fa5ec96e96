@@ -1,0 +1,5 @@
+package com.payroll.payroll_service.model;
+
+public class TaxDocument {
+
+}

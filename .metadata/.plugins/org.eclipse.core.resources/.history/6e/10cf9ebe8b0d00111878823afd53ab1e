@@ -1,0 +1,21 @@
+package com.payroll.report_notification_service.model;
+
+import java.time.LocalDateTime;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import lombok.Data;
+
+@Document(collection = "notifications")
+@Data
+public class NotificationLog {
+
+    @Id
+    private String id;
+
+    private String employeeId;
+    private String type; // LEAVE / SALARY
+    private String message;
+    private LocalDateTime sentAt;
+}

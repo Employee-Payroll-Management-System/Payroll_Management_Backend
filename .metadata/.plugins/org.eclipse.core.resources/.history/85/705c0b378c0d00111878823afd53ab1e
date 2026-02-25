@@ -1,0 +1,26 @@
+package com.payroll.report_notification_service.service;
+
+import org.springframework.stereotype.Service;
+
+import com.payroll.report_notification_service.model.Notification;
+import com.payroll.report_notification_service.model.NotificationLog;
+import com.payroll.report_notification_service.repository.NotificationLogRepository;
+import com.payroll.report_notification_service.repository.NotificationRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+    private final NotificationLogRepository notificationLogRepository;
+
+    public Notification saveNotification(Notification notification) {
+        return notificationRepository.save(notification);
+    }
+
+    public NotificationLog saveNotificationLog(NotificationLog log) {
+        return notificationLogRepository.save(log);
+    }
+}

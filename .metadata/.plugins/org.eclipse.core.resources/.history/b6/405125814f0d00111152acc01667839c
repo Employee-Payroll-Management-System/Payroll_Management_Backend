@@ -1,0 +1,10 @@
+package com.payroll.authservice.dto;
+
+import lombok.Data;
+
+@Data
+public class ResetPasswordRequest {
+    private String email;      // the email where OTP was sent
+    private String otp;        // OTP received by user
+    private String newPassword; // new password user wants to set
+}

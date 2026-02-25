@@ -1,0 +1,5 @@
+package com.payroll.authservice.controller;
+
+public class forgotPasswordController {
+
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="true"/>
+		<list key="findhistory">
+			<item value="spring-boot-starter-web"/>
+			<item value="spring-boot-starter-data-mongodb"/>
+			<item value="&lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;"/>
+			<item value="&lt;dependency&gt;"/>
+			<item value="company.attendance"/>
+			<item value="attendance"/>
+			<item value="company"/>
+			<item value="spring-boot-starter-webmvc"/>
+		</list>
+		<list key="replacehistory">
+			<item value="payroll.attendance_service"/>
+			<item value="payroll.attendance"/>
+			<item value="attendance_service"/>
+			<item value="payroll"/>
+		</list>
+	</section>
+</section>

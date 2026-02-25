@@ -1,0 +1,15 @@
+package com.payroll.attendance_leave_service.model;
+
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Data
+@Document(collection = "leave_balance")
+public class LeaveBalance {
+    @Id
+    private String id;
+    private String employeeId;
+    private double totalLeaves;
+    private double leavesTaken;
+}

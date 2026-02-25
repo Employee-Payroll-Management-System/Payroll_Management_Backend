@@ -1,0 +1,95 @@
+package com.payroll.attendance_leave_service.service;
+
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.payroll.attendance_leave_service.exception.InsufficientLeaveException;
+import com.payroll.attendance_leave_service.exception.ResourceNotFoundException;
+import com.payroll.attendance_leave_service.model.LeaveBalance;
+import com.payroll.attendance_leave_service.model.LeaveRequest;
+import com.payroll.attendance_leave_service.repository.LeaveBalanceRepository;
+import com.payroll.attendance_leave_service.repository.LeaveRequestRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class LeaveService {
+
+    private final LeaveBalanceRepository leaveBalanceRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+
+    public LeaveRequest requestLeave(LeaveRequest request, String role) {
+    	
+        LeaveBalance balance = leaveBalanceRepository.findByEmployeeId(request.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Leave balance not found"));
+
+        long daysBetween = ChronoUnit.DAYS.between(
+                request.getStartDate(),
+                request.getEndDate()
+        ) + 1;
+
+        int requestedDays = request.getDayType().equalsIgnoreCase("Half Day")
+                ? 1
+                : (int) daysBetween;
+
+        int availableLeaves = balance.getTotalLeaves()
+                + balance.getCarryForward()
+                - balance.getLeavesTaken();
+
+        if (requestedDays > availableLeaves) {
+            throw new InsufficientLeaveException("Not enough leaves available");
+        }
+
+        request.setDays(requestedDays);
+        if (!role.equalsIgnoreCase("HR")) {
+            request.setStatus("PENDING");
+            // Save normally; HR will approve
+            return leaveRequestRepository.save(request);
+        }
+        
+        // HR submitting leave for themselves
+        request.setStatus("PENDING_ADMIN"); // needs admin approval
+        return leaveRequestRepository.save(request);
+    }
+
+    public List<LeaveRequest> getEmployeeLeaves(String employeeId) {
+        return leaveRequestRepository.findByEmployeeId(employeeId);
+    }
+
+    public List<LeaveRequest> getPendingLeaves() {
+        // Only leaves with status PENDING and next approver HR
+        return leaveRequestRepository.findAll().stream()
+                .filter(leave -> leave.getStatus().equalsIgnoreCase("PENDING")
+                        && leave.getNextApprover().equalsIgnoreCase("HR"))
+                .toList();
+    }
+
+    public LeaveRequest updateLeaveStatus(String leaveId, String approverRole, String status) {
+        LeaveRequest leave = leaveRequestRepository.findById(leaveId)
+                .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+
+        status = status.toUpperCase();
+
+        if (approverRole.equalsIgnoreCase("HR")) {
+            leave.setStatus(status);
+        } else if (approverRole.equalsIgnoreCase("ADMIN")) {
+            if ("PENDING_ADMIN".equals(leave.getStatus())) {
+                leave.setStatus(status);
+            } else {
+                throw new IllegalStateException("Admin can only approve HR leave requests");
+            }
+        }
+
+        return leaveRequestRepository.save(leave);
+    }
+    public List<LeaveRequest> getPendingLeavesByRole(String role) {
+        // Assuming LeaveRequest has a field `nextApprover` to indicate who should approve next
+        return leaveRequestRepository.findAll().stream()
+                .filter(leave -> leave.getStatus().equals("PENDING") && leave.getNextApprover().equalsIgnoreCase(role))
+                .toList();
+    }
+    
+}

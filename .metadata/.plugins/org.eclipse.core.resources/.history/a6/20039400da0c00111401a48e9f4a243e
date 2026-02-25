@@ -1,0 +1,5 @@
+package com.payroll.report_notification_service.repository;
+
+public class ReportRepository {
+
+}

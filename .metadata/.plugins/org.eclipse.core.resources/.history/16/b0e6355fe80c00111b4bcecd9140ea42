@@ -1,0 +1,5 @@
+package com.payroll.authservice.service;
+
+public class EmailService {
+
+}

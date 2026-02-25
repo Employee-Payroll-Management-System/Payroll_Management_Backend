@@ -1,0 +1,38 @@
+package com.payroll.report_notification_service.controller;
+
+import java.io.ByteArrayInputStream;
+
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.payroll.report_notification_service.service.PayslipService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/reports")
+@RequiredArgsConstructor
+public class ReportController {
+
+    private final PayslipService payslipService;
+
+    @GetMapping("/payslip/{empId}/{month}")
+    public ResponseEntity<InputStreamResource> getPayslip(
+            @PathVariable String empId,
+            @PathVariable String month) {
+
+        ByteArrayInputStream pdf = payslipService.generatePayslip(empId, month);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Content-Disposition", "inline; filename=payslip.pdf");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new InputStreamResource(pdf));
+    }
+}

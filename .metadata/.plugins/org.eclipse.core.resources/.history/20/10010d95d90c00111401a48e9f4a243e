@@ -1,0 +1,8 @@
+package com.payroll.report_notification_service.repository;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+import com.payroll.report_notification_service.model.LeaveRequest;
+
+public interface LeaveRepository extends MongoRepository<LeaveRequest, String> {
+}

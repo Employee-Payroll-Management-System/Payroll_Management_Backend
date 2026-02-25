@@ -1,0 +1,37 @@
+package com.payroll.report_notification_service.util;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+
+import javax.swing.text.Document;
+
+import com.payroll.report_notification_service.model.Employee;
+import com.payroll.report_notification_service.model.Salary;
+
+
+public class PdfGenerator {
+
+    public static ByteArrayInputStream generatePayslip(Employee emp, Salary salary) {
+        Document document = new Document();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        try {
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            document.add(new Paragraph("Payslip"));
+            document.add(new Paragraph("Employee: " + emp.getName()));
+            document.add(new Paragraph("Month: " + salary.getMonth()));
+            document.add(new Paragraph("Basic: " + salary.getBasic()));
+            document.add(new Paragraph("HRA: " + salary.getHra()));
+            document.add(new Paragraph("Tax: " + salary.getTax()));
+            document.add(new Paragraph("Net Salary: " + salary.getNetSalary()));
+
+            document.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ByteArrayInputStream(out.toByteArray());
+    }
+}

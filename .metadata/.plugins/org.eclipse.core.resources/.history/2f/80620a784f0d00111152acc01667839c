@@ -1,0 +1,8 @@
+package com.payroll.authservice.dto;
+
+import lombok.Data;
+
+@Data
+public class ForgotPasswordRequest {
+    private String email;  // the email entered by the user
+}

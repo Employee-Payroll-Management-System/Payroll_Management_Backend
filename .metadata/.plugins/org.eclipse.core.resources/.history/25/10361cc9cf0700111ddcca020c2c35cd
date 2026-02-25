@@ -1,0 +1,36 @@
+package com.payroll.attendance_leave_service.service;
+
+import com.payroll.attendance_leave_service.model.Attendance;
+import com.payroll.attendance_leave_service.model.Timesheet;
+import com.payroll.attendance_leave_service.repository.AttendanceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import java.time.Duration;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class AttendanceService {
+
+    private final AttendanceRepository attendanceRepository;
+
+    public Attendance markAttendance(Attendance attendance) {
+        return attendanceRepository.save(attendance);
+    }
+
+    public List<Attendance> getAttendanceByEmployee(String employeeId) {
+        return attendanceRepository.findByEmployeeId(employeeId);
+    }
+
+    public List<Timesheet> getTimesheet(String employeeId) {
+        List<Attendance> logs = attendanceRepository.findByEmployeeId(employeeId);
+        return logs.stream().map(a -> {
+            int hours = 0;
+            if (a.getCheckIn() != null && a.getCheckOut() != null) {
+                hours = (int) Duration.between(a.getCheckIn(), a.getCheckOut()).toHours();
+            }
+            return new Timesheet(a.getDate(), hours);
+        }).collect(Collectors.toList());
+    }
+}

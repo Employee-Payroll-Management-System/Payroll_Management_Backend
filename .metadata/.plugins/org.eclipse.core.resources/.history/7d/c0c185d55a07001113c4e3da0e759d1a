@@ -1,0 +1,5 @@
+package com.payroll.attendance_leave_service.model;
+
+public class LeaveRequest {
+
+}

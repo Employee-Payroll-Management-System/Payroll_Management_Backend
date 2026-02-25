@@ -1,0 +1,64 @@
+package com.payroll.attendance_leave_service.controller;
+
+import com.payroll.attendance_leave_service.model.LeaveBalance;
+import com.payroll.attendance_leave_service.model.LeaveRequest;
+import com.payroll.attendance_leave_service.repository.LeaveBalanceRepository;
+import com.payroll.attendance_leave_service.service.LeaveService;
+import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/leave")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:5173")
+public class LeaveController {
+
+    private final LeaveService leaveService;
+    private final LeaveBalanceRepository leaveBalanceRepository;
+
+    // Add Leave Balance
+    @PostMapping("/balance/add")
+    public LeaveBalance addLeaveBalance(@RequestBody LeaveBalance balance) {
+        return leaveBalanceRepository.save(balance);
+    }
+
+    // Employee applies leave
+    @PostMapping("/request")
+    public LeaveRequest requestLeave(@RequestBody LeaveRequest request) {
+        return leaveService.requestLeave(request, role);
+    }
+
+    // Get employee leaves
+    @GetMapping("/employee/{employeeId}")
+    public List<LeaveRequest> getEmployeeLeaves(@PathVariable String employeeId) {
+        return leaveService.getEmployeeLeaves(employeeId);
+    }
+
+    // HR gets pending leaves
+    @GetMapping("/pending")
+    public List<LeaveRequest> getPendingLeaves() {
+        return leaveService.getPendingLeaves();
+    }
+
+    // HR approve/reject
+ // Approver updates status
+    @PutMapping("/{leaveId}/status/{role}/{status}")
+    public LeaveRequest updateLeaveStatus(
+            @PathVariable String leaveId,
+            @PathVariable String role,   // "HR" or "ADMIN"
+            @PathVariable String status) {
+        return leaveService.updateLeaveStatus(leaveId, role, status);
+    }
+ // Employee or HR applies leave
+    @PostMapping("/request/{role}")
+    public LeaveRequest requestLeave(
+            @RequestBody LeaveRequest request,
+            @PathVariable String role) {
+        // role = "EMPLOYEE" or "HR"
+        return leaveService.requestLeave(request, role);
+    }
+
+}

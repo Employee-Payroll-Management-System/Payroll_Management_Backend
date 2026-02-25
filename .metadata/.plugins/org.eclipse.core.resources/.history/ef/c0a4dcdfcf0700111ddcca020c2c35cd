@@ -1,0 +1,32 @@
+package com.payroll.attendance_leave_service.controller;
+
+import com.payroll.attendance_leave_service.model.Attendance;
+import com.payroll.attendance_leave_service.model.Timesheet;
+import com.payroll.attendance_leave_service.service.AttendanceService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/attendance")
+@RequiredArgsConstructor
+public class AttendanceController {
+
+    private final AttendanceService attendanceService;
+
+    @PostMapping("/mark")
+    public Attendance markAttendance(@RequestBody Attendance attendance) {
+        return attendanceService.markAttendance(attendance);
+    }
+
+    @GetMapping("/{employeeId}")
+    public List<Attendance> getAttendance(@PathVariable String employeeId) {
+        return attendanceService.getAttendanceByEmployee(employeeId);
+    }
+
+    @GetMapping("/timesheet/{employeeId}")
+    public List<Timesheet> getTimesheet(@PathVariable String employeeId) {
+        return attendanceService.getTimesheet(employeeId);
+    }
+}

@@ -1,0 +1,53 @@
+package com.payroll.attendance_leave_service.service;
+
+import com.payroll.attendance_leave_service.model.Attendance;
+import com.payroll.attendance_leave_service.model.Timesheet;
+import com.payroll.attendance_leave_service.repository.AttendanceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.*;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class AttendanceService {
+
+    private final AttendanceRepository attendanceRepository;
+
+    public Attendance markAttendance(Attendance attendance) {
+        double hours = Duration.between(
+                attendance.getCheckIn(),
+                attendance.getCheckOut()
+        ).toMinutes() / 60.0;
+
+        attendance.setWorkingHours(hours);
+        attendance.setPresent(hours >= 8);
+        return attendanceRepository.save(attendance);
+    }
+
+    public Timesheet calculateTimesheet(String empId, int month, int year) {
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+
+        List<Attendance> logs =
+                attendanceRepository.findByEmployeeIdAndDateBetween(empId, start, end);
+
+        int presentDays = (int) logs.stream()
+                .filter(Attendance::isPresent)
+                .count();
+
+        int workingDays = start.lengthOfMonth(); 
+        int lop = workingDays - presentDays;
+
+        Timesheet ts = new Timesheet();
+        ts.setEmployeeId(empId);
+        ts.setMonth(month);
+        ts.setYear(year);
+        ts.setWorkingDays(workingDays);
+        ts.setPresentDays(presentDays);
+        ts.setLopDays(lop);
+
+        return ts;
+    }
+}

@@ -1,0 +1,62 @@
+package com.payroll.attendance_leave_service.service;
+
+import com.payroll.attendance_leave_service.exception.ResourceNotFoundException;
+import com.payroll.attendance_leave_service.model.Attendance;
+import com.payroll.attendance_leave_service.model.Timesheet;
+import com.payroll.attendance_leave_service.repository.AttendanceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class AttendanceService {
+
+    private final AttendanceRepository attendanceRepository;
+    public Attendance checkIn(String employeeId) {
+        LocalDate today = LocalDate.now();
+        List<Attendance> existing = attendanceRepository.findByEmployeeIdAndDate(employeeId, today);
+
+        if (!existing.isEmpty()) return existing.get(0); // already checked in
+
+        Attendance attendance = new Attendance();
+        attendance.setEmployeeId(employeeId);
+        attendance.setDate(today);
+        attendance.setCheckIn(LocalTime.now());
+        return attendanceRepository.save(attendance);
+    }
+
+    public Attendance checkOut(String employeeId) {
+        LocalDate today = LocalDate.now();
+        Attendance attendance = attendanceRepository.findByEmployeeIdAndDate(employeeId, today)
+            .stream().findFirst()
+            .orElseThrow(() -> new ResourceNotFoundException("Attendance not found for today"));
+
+        attendance.setCheckOut(LocalTime.now());
+
+        if (attendance.getCheckIn() != null) {
+            Duration duration = Duration.between(attendance.getCheckIn(), attendance.getCheckOut());
+            attendance.setWorkingHours(duration.toHours() + duration.toMinutesPart()/60.0);
+        }
+
+        return attendanceRepository.save(attendance);
+    }
+
+
+    public List<Timesheet> getTimesheet(String employeeId, LocalDate start, LocalDate end) {
+        List<Attendance> records = attendanceRepository.findByEmployeeIdAndDateBetween(employeeId, start, end);
+        return records.stream().map(a -> {
+            Timesheet t = new Timesheet();
+            t.setEmployeeId(a.getEmployeeId());
+            t.setDate(a.getDate());
+            t.setWorkingHours(a.getWorkingHours());
+            t.setPresent(true);
+            return t;
+        }).collect(Collectors.toList());
+    }
+}

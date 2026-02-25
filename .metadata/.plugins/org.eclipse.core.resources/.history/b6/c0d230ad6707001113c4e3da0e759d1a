@@ -1,0 +1,45 @@
+package com.payroll.attendance_leave_service.service;
+
+
+import com.payroll.attendance_leave_service.model.LeaveBalance;
+import com.payroll.attendance_leave_service.model.LeaveRequest;
+import com.payroll.attendance_leave_service.repository.LeaveBalanceRepository;
+import com.payroll.attendance_leave_service.repository.LeaveRequestRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class LeaveService {
+
+    private final LeaveBalanceRepository balanceRepo;
+    private final LeaveRequestRepository requestRepo;
+
+    public LeaveBalance applyLeave(LeaveRequest request) {
+        LeaveBalance balance = balanceRepo.findByEmployeeId(request.getEmployeeId())
+                .orElseThrow(() -> new RuntimeException("Leave balance not found"));
+
+        if (request.getLeaveType().equalsIgnoreCase("ANNUAL")) {
+            if (balance.getAnnualLeave() < request.getDays())
+                throw new RuntimeException("Insufficient leave");
+
+            balance.setAnnualLeave(balance.getAnnualLeave() - request.getDays());
+        }
+
+        request.setStatus("APPROVED");
+        requestRepo.save(request);
+        return balanceRepo.save(balance);
+    }
+
+    // Carry forward at year end
+    public LeaveBalance carryForward(String empId) {
+        LeaveBalance balance = balanceRepo.findByEmployeeId(empId)
+                .orElseThrow();
+
+        int carry = Math.min(balance.getAnnualLeave(), 5);
+        balance.setCarriedForward(carry);
+        balance.setAnnualLeave(20 + carry);
+
+        return balanceRepo.save(balance);
+    }
+}

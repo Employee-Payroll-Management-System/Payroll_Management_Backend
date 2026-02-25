@@ -1,0 +1,12 @@
+package com.payroll.report_notification_service.model;
+
+@Document(collection = "employees")
+@Data
+public class Employee {
+    @Id
+    private String id;
+    private String employeeId;
+    private String name;
+    private String email;
+    private String department;
+}

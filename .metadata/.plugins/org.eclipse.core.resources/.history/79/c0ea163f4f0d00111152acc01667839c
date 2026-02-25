@@ -1,0 +1,65 @@
+package com.payroll.authservice.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.payroll.authservice.repository.UserRepository;
+import com.payroll.authservice.service.EmailService;
+
+@RestController
+@RequestMapping("/api/auth")
+public class forgotPasswordController {
+
+    private final UserRepository userRepository;
+    private final OtpService otpService;
+    private final EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
+
+    public forgotPasswordController(UserRepository userRepository, OtpService otpService,
+                                    EmailService emailService, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.otpService = otpService;
+        this.emailService = emailService;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    // Step 1: Request OTP
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String email = request.get("email");
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String otp = otpService.generateOtpForUser(username);
+        emailService.sendOtp(email, otp);
+
+        return ResponseEntity.ok("OTP sent to " + email);
+    }
+
+    // Step 2: Reset password
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String otp = request.get("otp");
+        String newPassword = request.get("newPassword");
+
+        if (!otpService.verifyOtp(username, otp)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid OTP");
+        }
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Password reset successfully");
+    }
+}

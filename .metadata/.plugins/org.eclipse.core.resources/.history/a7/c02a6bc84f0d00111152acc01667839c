@@ -1,0 +1,119 @@
+package com.payroll.authservice.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.payroll.authservice.dto.*;
+import com.payroll.authservice.entity.*;
+import com.payroll.authservice.repository.UserRepository;
+import com.payroll.authservice.security.JwtUtil;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+    private final EmailService emailService;
+
+    private final Map<String, String> otpStorage = new ConcurrentHashMap<>();
+
+    @Override
+    public String register(RegisterRequest request) {
+
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+            throw new RuntimeException("Username already exists");
+        }
+
+        if (userRepository.findByEmployeeId(request.getEmployeeId()).isPresent()) {
+            throw new RuntimeException("Employee ID already exists");
+        }
+
+        User user = User.builder()
+                .name(request.getName())
+                .employeeId(request.getEmployeeId())
+                .username(request.getUsername())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.valueOf(request.getRole()))
+                .build();
+
+        userRepository.save(user);
+        return "User Registered Successfully";
+    }
+
+
+    @Override
+    public AuthResponse login(LoginRequest request) {
+
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getUsername(),
+                        request.getPassword()
+                )
+        );
+
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String token = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
+
+        return new AuthResponse(
+                token,
+                user.getName(),
+                user.getEmployeeId(),
+                user.getRole().name()
+        );
+    }
+
+
+    @Override
+    public String forgotPassword(ForgotPasswordRequest request) {
+
+        // 1. Check if username exists
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // 2. Generate OTP
+        String otp = emailService.sendOtp(request.getEmail());
+
+        // 3. Store OTP using USERNAME (not email)
+        otpStorage.put(request.getUsername(), otp);
+
+        return "OTP sent successfully to " + request.getEmail();
+    }
+
+
+    @Override
+    public String resetPassword(ResetPasswordRequest request) {
+
+        // 1️⃣ Check OTP using username
+        String storedOtp = otpStorage.get(request.getUsername());
+
+        if (storedOtp == null || !storedOtp.equals(request.getOtp())) {
+            throw new RuntimeException("Invalid OTP");
+        }
+
+        // 2️⃣ Find user by USERNAME (NOT email)
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // 3️⃣ Update password
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        // 4️⃣ Remove OTP
+        otpStorage.remove(request.getUsername());
+
+        return "Password reset successful";
+    }
+
+
+
+}

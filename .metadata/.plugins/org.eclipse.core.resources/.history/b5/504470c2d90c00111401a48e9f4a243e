@@ -1,0 +1,47 @@
+package com.payroll.report_notification_service.controller;
+
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.payroll.report_notification_service.model.Employee;
+import com.payroll.report_notification_service.repository.EmployeeRepository;
+import com.payroll.report_notification_service.service.EmailService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/notifications")
+@RequiredArgsConstructor
+public class NotificationController {
+
+    private final EmailService emailService;
+    private final EmployeeRepository employeeRepo;
+
+    @PostMapping("/leave/{empId}/{status}")
+    public String leaveNotification(@PathVariable String empId,
+                                    @PathVariable String status) {
+
+        Employee emp = employeeRepo.findByEmployeeId(empId);
+
+        emailService.sendEmail(
+                emp.getEmail(),
+                "Leave Status Update",
+                "Your leave has been " + status
+        );
+        return "Notification sent";
+    }
+
+    @PostMapping("/salary/{empId}")
+    public String salaryAlert(@PathVariable String empId) {
+        Employee emp = employeeRepo.findByEmployeeId(empId);
+
+        emailService.sendEmail(
+                emp.getEmail(),
+                "Salary Credited",
+                "Your salary has been credited successfully"
+        );
+        return "Salary alert sent";
+    }
+}

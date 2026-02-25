@@ -1,0 +1,9 @@
+package com.payroll.report_notification_service.repository;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+import com.payroll.report_notification_service.model.Salary;
+
+public interface SalaryRepository extends MongoRepository<Salary, String> {
+    Salary findByEmployeeIdAndMonth(String employeeId, String month);
+}

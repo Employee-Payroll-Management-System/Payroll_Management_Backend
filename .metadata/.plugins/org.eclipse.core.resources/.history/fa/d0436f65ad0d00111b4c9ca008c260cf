@@ -1,0 +1,67 @@
+package com.payroll.attendance_leave_service.service;
+
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.payroll.attendance_leave_service.exception.InsufficientLeaveException;
+import com.payroll.attendance_leave_service.exception.ResourceNotFoundException;
+import com.payroll.attendance_leave_service.model.LeaveBalance;
+import com.payroll.attendance_leave_service.model.LeaveRequest;
+import com.payroll.attendance_leave_service.repository.LeaveBalanceRepository;
+import com.payroll.attendance_leave_service.repository.LeaveRequestRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class LeaveService {
+
+    private final LeaveBalanceRepository leaveBalanceRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+
+    public LeaveRequest requestLeave(LeaveRequest request) {
+    	
+        LeaveBalance balance = leaveBalanceRepository.findByEmployeeId(request.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Leave balance not found"));
+
+        long daysBetween = ChronoUnit.DAYS.between(
+                request.getStartDate(),
+                request.getEndDate()
+        ) + 1;
+
+        int requestedDays = request.getDayType().equalsIgnoreCase("Half Day")
+                ? 1
+                : (int) daysBetween;
+
+        int availableLeaves = balance.getTotalLeaves()
+                + balance.getCarryForward()
+                - balance.getLeavesTaken();
+
+        if (requestedDays > availableLeaves) {
+            throw new InsufficientLeaveException("Not enough leaves available");
+        }
+
+        request.setDays(requestedDays);
+        request.setStatus("PENDING");
+
+        return leaveRequestRepository.save(request);
+    }
+
+    public List<LeaveRequest> getEmployeeLeaves(String employeeId) {
+        return leaveRequestRepository.findByEmployeeId(employeeId);
+    }
+
+    public List<LeaveRequest> getPendingLeaves() {
+        return leaveRequestRepository.findByStatus("PENDING");
+    }
+
+    public LeaveRequest updateLeaveStatus(String leaveId, String status) {
+        LeaveRequest leave = leaveRequestRepository.findById(leaveId)
+                .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+
+        leave.setStatus(status.toUpperCase());
+        return leaveRequestRepository.save(leave);
+    }
+}

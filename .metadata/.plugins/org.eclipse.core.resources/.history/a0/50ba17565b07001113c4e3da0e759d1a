@@ -1,0 +1,5 @@
+package com.payroll.attendance_leave_service.controller;
+
+public class AttendanceController {
+
+}

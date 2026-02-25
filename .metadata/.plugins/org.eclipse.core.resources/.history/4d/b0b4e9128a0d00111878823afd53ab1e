@@ -1,0 +1,5 @@
+package com.payroll.report_notification_service.service;
+
+public class NotificationService {
+
+}

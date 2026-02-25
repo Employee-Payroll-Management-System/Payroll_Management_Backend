@@ -1,0 +1,65 @@
+package com.payroll.report_notification_service.controller;
+import com.payroll.report_notification_service.repository.*;
+import java.time.LocalDateTime;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.payroll.report_notification_service.model.NotificationLog;
+import com.payroll.report_notification_service.repository.NotificationRepository;
+import com.payroll.report_notification_service.service.EmailService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/notifications")
+@RequiredArgsConstructor
+public class NotificationController {
+
+    private final EmailService emailService;
+    private final NotificationRepository notificationRepo;
+
+    @PostMapping("/leave")
+    public ResponseEntity<String> sendLeaveNotification(
+            @RequestParam String email,
+            @RequestParam String employeeId,
+            @RequestParam String status) {
+
+        String message = "Your leave request has been " + status;
+
+        emailService.sendEmail(email, "Leave Status Update", message);
+
+        NotificationLog log = new NotificationLog();
+        log.setEmployeeId(employeeId);
+        log.setType("LEAVE");
+        log.setMessage(message);
+        log.setSentAt(LocalDateTime.now());
+
+        notificationRepo.save(log);
+
+        return ResponseEntity.ok("Leave notification sent");
+    }
+
+    @PostMapping("/salary")
+    public ResponseEntity<String> sendSalaryAlert(
+            @RequestParam String email,
+            @RequestParam String employeeId) {
+
+        String message = "Your salary has been credited successfully.";
+
+        emailService.sendEmail(email, "Salary Credited", message);
+
+        NotificationLog log = new NotificationLog();
+        log.setEmployeeId(employeeId);
+        log.setType("SALARY");
+        log.setMessage(message);
+        log.setSentAt(LocalDateTime.now());
+
+        notificationRepo.save(log);
+
+        return ResponseEntity.ok("Salary alert sent");
+    }
+}

@@ -1,0 +1,42 @@
+ckage com.payroll.report_notification_service.controller;
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.payroll.report_notification_service.model.Report;
+import com.payroll.report_notification_service.repository.ReportRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/reports")
+@RequiredArgsConstructor
+public class ReportController {
+
+    private final ReportRepository reportRepo;
+
+    @PostMapping("/save")
+    public ResponseEntity<String> saveReport(
+            @RequestParam String employeeId,
+            @RequestParam String type,
+            @RequestParam String month,
+            @RequestParam String fileName) {
+
+        Report report = new Report();
+        report.setEmployeeId(employeeId);
+        report.setType(type);
+        report.setMonth(month);
+        report.setFileName(fileName);
+        report.setGeneratedAt(LocalDateTime.now());
+
+        reportRepo.save(report);
+
+        return ResponseEntity.ok("Report metadata saved");
+    }
+}
+

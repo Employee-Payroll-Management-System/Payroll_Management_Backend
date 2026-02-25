@@ -1,0 +1,27 @@
+package com.payroll.report_notification_service.service;
+
+import java.io.ByteArrayInputStream;
+
+import org.springframework.stereotype.Service;
+
+import com.payroll.report_notification_service.model.Employee;
+import com.payroll.report_notification_service.model.Salary;
+import com.payroll.report_notification_service.repository.EmployeeRepository;
+import com.payroll.report_notification_service.repository.SalaryRepository;
+import com.payroll.report_notification_service.util.PdfGenerator;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class PayslipService {
+
+    private final EmployeeRepository employeeRepo;
+    private final SalaryRepository salaryRepo;
+
+    public ByteArrayInputStream generatePayslip(String empId, String month) {
+        Employee emp = employeeRepo.findByEmployeeId(empId);
+        Salary salary = salaryRepo.findByEmployeeIdAndMonth(empId, month);
+        return PdfGenerator.generatePayslip(emp, salary);
+    }
+}
